@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+
+{% block title %}Lisää elokuva{% endblock %}
+
+{% block content %}
+<h2>Lisää elokuva</h2>
+
+<form action="/create_movie" method="post">
+  <p>
+    <label for="title">Elokuvan nimi:</label><br />
+    <input type="text" name="title" id="title" maxlength="100" required />
+  </p>
+  <p>
+    <label for="release_year">Julkaisuvuosi:</label><br />
+    <input type="number" name="release_year" id="release_year" min="1" max="9999" required />
+  </p>
+  <p>
+    <label for="director">Ohjaaja:</label><br />
+    <input type="text" name="director" id="director" maxlength="100" required />
+  </p>
+  <p>
+    <label for="description">Lyhyt kuvaus:</label><br />
+    <textarea name="description" id="description" rows="6" cols="50" maxlength="2000" required></textarea>
+  </p>
+  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
+  <input type="submit" value="Lisää elokuva" />
+</form>
+{% endblock %}

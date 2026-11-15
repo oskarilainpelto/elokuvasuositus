@@ -12,3 +12,16 @@
 - Käyttäjä pystyy antamaan elokuvalle kirjallisen arvostelun ja arvosanan asteikolla 1–5. Elokuvan sivulla näytetään käyttäjien arvostelut sekä arvosanojen keskiarvo.
 
 Tässä pääasiallinen tietokohde on elokuva ja toissijainen tietokohde on elokuvan arvostelu.
+
+## Sovelluksen asennus
+Asenna Flask:
+
+     pip install flask
+
+Luo tietokanta:
+
+     sqlite3 database.db < schema.sql
+
+Käynnistä sovellus:
+
+     flask run

@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ movie.title }}{% endblock %}
+
+{% block content %}
+<h2>{{ movie.title }}</h2>
+
+<p><strong>Julkaisuvuosi:</strong> {{ movie.release_year }}</p>
+<p><strong>Ohjaaja:</strong> {{ movie.director }}</p>
+<p><strong>Lisääjä:</strong> {{ movie.username }}</p>
+
+<h3>Kuvaus</h3>
+<p>{{ movie.description }}</p>
+
+{% if session.user_id == movie.user_id %}
+<p>
+  <a href="/edit_movie/{{ movie.id }}">Muokkaa elokuvaa</a> |
+  <a href="/remove_movie/{{ movie.id }}">Poista elokuva</a>
+</p>
+{% endif %}
+{% endblock %}

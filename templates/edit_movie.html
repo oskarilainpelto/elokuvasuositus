@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+
+{% block title %}Muokkaa elokuvaa{% endblock %}
+
+{% block content %}
+<h2>Muokkaa elokuvaa</h2>
+
+<form action="/update_movie" method="post">
+  <p>
+    <label for="title">Elokuvan nimi:</label><br />
+    <input type="text" name="title" id="title" value="{{ movie.title }}" maxlength="100" required />
+  </p>
+  <p>
+    <label for="release_year">Julkaisuvuosi:</label><br />
+    <input type="number" name="release_year" id="release_year" value="{{ movie.release_year }}" min="1" max="9999" required />
+  </p>
+  <p>
+    <label for="director">Ohjaaja:</label><br />
+    <input type="text" name="director" id="director" value="{{ movie.director }}" maxlength="100" required />
+  </p>
+  <p>
+    <label for="description">Lyhyt kuvaus:</label><br />
+    <textarea name="description" id="description" rows="6" cols="50" maxlength="2000" required>{{ movie.description }}</textarea>
+  </p>
+  <input type="hidden" name="movie_id" value="{{ movie.id }}" />
+  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
+  <input type="submit" value="Tallenna muutokset" />
+</form>
+
+<p><a href="/movie/{{ movie.id }}">Takaisin elokuvaan</a></p>
+{% endblock %}

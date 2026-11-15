@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+
+{% block title %}Etusivu{% endblock %}
+
+{% block content %}
+<h2>Elokuvat</h2>
+
+{% for movie in movies %}
+<p>
+  <a href="/movie/{{ movie.id }}">{{ movie.title }}</a> ({{ movie.release_year }})<br />
+  Ohjaaja: {{ movie.director }}<br />
+  Lisääjä: {{ movie.username }}
+</p>
+{% else %}
+<p>Ei vielä elokuvia.</p>
+{% endfor %}
+{% endblock %}
