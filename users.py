@@ -3,6 +3,11 @@ from werkzeug.security import check_password_hash, generate_password_hash
 import db
 
 
+def username_exists(username):
+    sql = "SELECT 1 FROM users WHERE username = ?"
+    return bool(db.query(sql, [username]))
+
+
 def create_user(username, password):
     password_hash = generate_password_hash(password)
     sql = "INSERT INTO users (username, password_hash) VALUES (?, ?)"

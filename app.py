@@ -25,6 +25,38 @@ def check_csrf():
         abort(403)
 
 
+def validate_movie(form):
+    fields = ("title", "release_year", "director", "description")
+    filled = {field: form.get(field, "") for field in fields}
+    movie_data = {field: value.strip() for field, value in filled.items()}
+    errors = []
+
+    if not movie_data["title"]:
+        errors.append("Anna elokuvan nimi.")
+    elif len(movie_data["title"]) > 100:
+        errors.append("Elokuvan nimi saa olla enintään 100 merkkiä.")
+
+    try:
+        release_year = int(movie_data["release_year"])
+    except ValueError:
+        release_year = None
+    if release_year is None or not 1 <= release_year <= 9999:
+        errors.append("Anna julkaisuvuodeksi kokonaisluku väliltä 1–9999.")
+    movie_data["release_year"] = release_year
+
+    if not movie_data["director"]:
+        errors.append("Anna elokuvan ohjaaja.")
+    elif len(movie_data["director"]) > 100:
+        errors.append("Ohjaajan nimi saa olla enintään 100 merkkiä.")
+
+    if not movie_data["description"]:
+        errors.append("Anna elokuvan kuvaus.")
+    elif len(movie_data["description"]) > 2000:
+        errors.append("Elokuvan kuvaus saa olla enintään 2000 merkkiä.")
+
+    return filled, movie_data, errors
+
+
 @app.route("/")
 def index():
     all_movies = movies.get_movies()
@@ -52,7 +84,7 @@ def find_movie():
 @app.route("/new_movie")
 def new_movie():
     require_login()
-    return render_template("new_movie.html")
+    return render_template("new_movie.html", filled={})
 
 
 @app.route("/create_movie", methods=["POST"])
@@ -60,26 +92,13 @@ def create_movie():
     require_login()
     check_csrf()
 
-    title = request.form["title"].strip()
-    director = request.form["director"].strip()
-    description = request.form["description"].strip()
-    if not title or len(title) > 100:
-        abort(403)
-    if not director or len(director) > 100:
-        abort(403)
-    if not description or len(description) > 2000:
-        abort(403)
+    filled, movie_data, errors = validate_movie(request.form)
+    if errors:
+        for error in errors:
+            flash(f"VIRHE: {error}")
+        return render_template("new_movie.html", filled=filled)
 
-    try:
-        release_year = int(request.form["release_year"])
-    except ValueError:
-        abort(403)
-    if not 1 <= release_year <= 9999:
-        abort(403)
-
-    movie_id = movies.add_movie(
-        title, release_year, director, description, session["user_id"]
-    )
+    movie_id = movies.add_movie(user_id=session["user_id"], **movie_data)
     return redirect("/movie/" + str(movie_id))
 
 
@@ -91,7 +110,7 @@ def edit_movie(movie_id):
         abort(404)
     if movie["user_id"] != session["user_id"]:
         abort(403)
-    return render_template("edit_movie.html", movie=movie)
+    return render_template("edit_movie.html", movie=movie, filled=movie)
 
 
 @app.route("/update_movie", methods=["POST"])
@@ -106,24 +125,13 @@ def update_movie():
     if movie["user_id"] != session["user_id"]:
         abort(403)
 
-    title = request.form["title"].strip()
-    director = request.form["director"].strip()
-    description = request.form["description"].strip()
-    if not title or len(title) > 100:
-        abort(403)
-    if not director or len(director) > 100:
-        abort(403)
-    if not description or len(description) > 2000:
-        abort(403)
+    filled, movie_data, errors = validate_movie(request.form)
+    if errors:
+        for error in errors:
+            flash(f"VIRHE: {error}")
+        return render_template("edit_movie.html", movie=movie, filled=filled)
 
-    try:
-        release_year = int(request.form["release_year"])
-    except ValueError:
-        abort(403)
-    if not 1 <= release_year <= 9999:
-        abort(403)
-
-    movies.update_movie(movie_id, title, release_year, director, description)
+    movies.update_movie(movie_id, **movie_data)
     return redirect("/movie/" + str(movie_id))
 
 
@@ -153,25 +161,36 @@ def register():
 
 @app.route("/create", methods=["POST"])
 def create():
-    username = request.form["username"].strip()
-    password1 = request.form["password1"]
-    password2 = request.form["password2"]
-    filled = {"username": username}
+    filled = {"username": request.form.get("username", "")}
+    username = filled["username"].strip()
+    password1 = request.form.get("password1", "")
+    password2 = request.form.get("password2", "")
+    errors = []
+    username_taken_message = "Tunnus on jo varattu. Valitse toinen tunnus."
 
     if not username or len(username) > 30:
-        flash("VIRHE: tunnuksen tulee olla 1–30 merkkiä pitkä")
-        return render_template("register.html", filled=filled)
+        errors.append("Anna 1–30 merkin pituinen tunnus.")
+    elif users.username_exists(username):
+        errors.append(username_taken_message)
+
     if not password1 or len(password1) > 100:
-        flash("VIRHE: salasanan tulee olla 1–100 merkkiä pitkä")
-        return render_template("register.html", filled=filled)
-    if password1 != password2:
-        flash("VIRHE: salasanat eivät ole samat")
+        errors.append("Anna 1–100 merkin pituinen salasana.")
+    if not password2:
+        errors.append("Kirjoita salasana uudelleen.")
+    elif len(password2) > 100:
+        errors.append("Salasanan vahvistus saa olla enintään 100 merkkiä.")
+    elif password1 and password1 != password2:
+        errors.append("Salasanat eivät täsmää. Kirjoita sama salasana molempiin kenttiin.")
+
+    if errors:
+        for error in errors:
+            flash(f"VIRHE: {error}")
         return render_template("register.html", filled=filled)
 
     try:
         users.create_user(username, password1)
     except sqlite3.IntegrityError:
-        flash("VIRHE: tunnus on jo varattu")
+        flash(f"VIRHE: {username_taken_message}")
         return render_template("register.html", filled=filled)
 
     flash("Tunnus luotu. Voit nyt kirjautua sisään.")

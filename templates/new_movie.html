@@ -5,22 +5,22 @@
 {% block content %}
 <h2>Lisää elokuva</h2>
 
-<form action="/create_movie" method="post">
+<form action="/create_movie" method="post" novalidate>
   <p>
     <label for="title">Elokuvan nimi:</label><br />
-    <input type="text" name="title" id="title" maxlength="100" required />
+    <input type="text" name="title" id="title" value="{{ filled.title }}" maxlength="100" required />
   </p>
   <p>
     <label for="release_year">Julkaisuvuosi:</label><br />
-    <input type="number" name="release_year" id="release_year" min="1" max="9999" required />
+    <input type="text" name="release_year" id="release_year" value="{{ filled.release_year }}" inputmode="numeric" required />
   </p>
   <p>
     <label for="director">Ohjaaja:</label><br />
-    <input type="text" name="director" id="director" maxlength="100" required />
+    <input type="text" name="director" id="director" value="{{ filled.director }}" maxlength="100" required />
   </p>
   <p>
     <label for="description">Lyhyt kuvaus:</label><br />
-    <textarea name="description" id="description" rows="6" cols="50" maxlength="2000" required></textarea>
+    <textarea name="description" id="description" rows="6" cols="50" maxlength="2000" required>{{ filled.description }}</textarea>
   </p>
   <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
   <input type="submit" value="Lisää elokuva" />

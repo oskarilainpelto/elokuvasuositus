@@ -5,7 +5,7 @@
 {% block content %}
 <h2>Luo tunnus</h2>
 
-<form action="/create" method="post">
+<form action="/create" method="post" novalidate>
   <p>
     <label for="username">Tunnus:</label><br />
     <input type="text" name="username" id="username" value="{{ filled.username }}" maxlength="30" required />
