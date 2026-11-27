@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+
+{% block title %}Käyttäjä {{ user.username }}{% endblock %}
+
+{% block content %}
+<h2>Käyttäjä {{ user.username }}</h2>
+
+<p>Elokuvia yhteensä {{ movies | count }}.</p>
+
+<h3>Lisätyt elokuvat</h3>
+{% if movies %}
+<ul>
+  {% for movie in movies %}
+  <li>
+    <a href="{{ url_for('show_movie', movie_id=movie.id) }}">{{ movie.title }}</a>
+    ({{ movie.release_year }}), {{ movie.director }}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>Käyttäjä ei ole vielä lisännyt elokuvia.</p>
+{% endif %}
+{% endblock %}

@@ -3,6 +3,12 @@ from werkzeug.security import check_password_hash, generate_password_hash
 import db
 
 
+def get_user(user_id):
+    sql = "SELECT username FROM users WHERE id = ?"
+    result = db.query(sql, [user_id])
+    return result[0] if result else None
+
+
 def username_exists(username):
     sql = "SELECT 1 FROM users WHERE username = ?"
     return bool(db.query(sql, [username]))

@@ -11,7 +11,10 @@
   <h1>Elokuvasuositus</h1>
 
   {% if session.user_id %}
-  <p>Olet kirjautunut nimellä {{ session.username }}.</p>
+  <p>
+    Olet kirjautunut nimellä
+    <a href="{{ url_for('show_user', user_id=session.user_id) }}">{{ session.username }}</a>.
+  </p>
   {% endif %}
 
   <nav aria-label="Päävalikko">

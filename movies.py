@@ -4,12 +4,22 @@ import db
 def get_movies():
     sql = """
         SELECT movies.id, movies.title, movies.release_year, movies.director,
-               users.username
+               movies.user_id, users.username
         FROM movies
         JOIN users ON movies.user_id = users.id
         ORDER BY movies.id DESC
     """
     return db.query(sql)
+
+
+def get_movies_by_user(user_id):
+    sql = """
+        SELECT id, title, release_year, director
+        FROM movies
+        WHERE user_id = ?
+        ORDER BY id DESC
+    """
+    return db.query(sql, [user_id])
 
 
 def get_movie(movie_id):

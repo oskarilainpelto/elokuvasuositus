@@ -9,7 +9,7 @@
 <p>
   <a href="/movie/{{ movie.id }}">{{ movie.title }}</a> ({{ movie.release_year }})<br />
   Ohjaaja: {{ movie.director }}<br />
-  Lisääjä: {{ movie.username }}
+  Lisääjä: <a href="{{ url_for('show_user', user_id=movie.user_id) }}">{{ movie.username }}</a>
 </p>
 {% else %}
 <p>Ei vielä elokuvia.</p>

@@ -7,7 +7,7 @@
 
 <p><strong>Julkaisuvuosi:</strong> {{ movie.release_year }}</p>
 <p><strong>Ohjaaja:</strong> {{ movie.director }}</p>
-<p><strong>Lisääjä:</strong> {{ movie.username }}</p>
+<p><strong>Lisääjä:</strong> <a href="{{ url_for('show_user', user_id=movie.user_id) }}">{{ movie.username }}</a></p>
 
 <h3>Kuvaus</h3>
 <p>{{ movie.description }}</p>

@@ -71,6 +71,15 @@ def show_movie(movie_id):
     return render_template("show_movie.html", movie=movie)
 
 
+@app.route("/user/<int(max=999999999):user_id>")
+def show_user(user_id):
+    user = users.get_user(user_id)
+    if not user:
+        abort(404)
+    user_movies = movies.get_movies_by_user(user_id)
+    return render_template("user.html", user=user, movies=user_movies)
+
+
 @app.route("/find_movie")
 def find_movie():
     query = request.args.get("query", "").strip()
