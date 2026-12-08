@@ -12,3 +12,12 @@ CREATE TABLE movies (
     description TEXT NOT NULL,
     user_id INTEGER NOT NULL REFERENCES users
 );
+
+CREATE TABLE reviews (
+    id INTEGER PRIMARY KEY,
+    movie_id INTEGER NOT NULL REFERENCES movies ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users,
+    rating INTEGER NOT NULL CHECK (typeof(rating) = 'integer' AND rating BETWEEN 1 AND 5),
+    content TEXT NOT NULL,
+    UNIQUE (movie_id, user_id)
+);

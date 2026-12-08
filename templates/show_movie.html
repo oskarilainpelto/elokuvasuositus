@@ -18,4 +18,45 @@
   <a href="/remove_movie/{{ movie.id }}">Poista elokuva</a>
 </p>
 {% endif %}
+
+<h3>Arvostelut</h3>
+{% if reviews %}
+<p><strong>Arvosanojen keskiarvo:</strong> {{ "%.2f" | format(average_rating) | replace(".", ",") }} / 5</p>
+<ul>
+  {% for review in reviews %}
+  <li>
+    <a href="{{ url_for('show_user', user_id=review.user_id) }}">{{ review.username }}</a>
+    ({{ review.rating }} / 5)
+    <p style="white-space: pre-wrap; overflow-wrap: anywhere;">{{ review.content }}</p>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>Elokuvalla ei ole vielä arvosteluja.</p>
+{% endif %}
+
+{% if not session.user_id %}
+<p><a href="/login">Kirjaudu sisään</a> arvostellaksesi elokuvan.</p>
+{% elif has_review %}
+<p>Olet jo arvostellut tämän elokuvan.</p>
+{% else %}
+<h3>Lisää arvostelu</h3>
+<form action="{{ url_for('show_movie', movie_id=movie.id) }}" method="post">
+  <p>
+    <label for="rating">Arvosana (1–5):</label><br />
+    <select name="rating" id="rating" required>
+      <option value="">Valitse arvosana</option>
+      {% for rating in range(1, 6) %}
+      <option value="{{ rating }}"{% if filled.rating == (rating | string) %} selected{% endif %}>{{ rating }}</option>
+      {% endfor %}
+    </select>
+  </p>
+  <p>
+    <label for="content">Kirjallinen arvostelu:</label><br />
+    <textarea name="content" id="content" rows="6" cols="50" required>{{ filled.content }}</textarea>
+  </p>
+  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
+  <input type="submit" value="Lisää arvostelu" />
+</form>
+{% endif %}
 {% endblock %}

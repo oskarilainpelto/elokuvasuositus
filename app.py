@@ -2,10 +2,11 @@ import secrets
 import sqlite3
 
 from flask import Flask
-from flask import abort, flash, redirect, render_template, request, session
+from flask import abort, flash, redirect, render_template, request, session, url_for
 
 import config
 import movies
+import reviews
 import users
 
 
@@ -63,12 +64,45 @@ def index():
     return render_template("index.html", movies=all_movies)
 
 
-@app.route("/movie/<int:movie_id>")
+@app.route("/movie/<int:movie_id>", methods=["GET", "POST"])
 def show_movie(movie_id):
+    if request.method == "POST":
+        require_login()
+        check_csrf()
+
     movie = movies.get_movie(movie_id)
     if not movie:
         abort(404)
-    return render_template("show_movie.html", movie=movie)
+
+    filled = {}
+    if request.method == "POST":
+        filled = {field: request.form.get(field, "") for field in ("content", "rating")}
+        content = filled["content"].strip()
+        rating = filled["rating"]
+        errors = []
+
+        if not content:
+            errors.append("Kirjoita arvostelu.")
+        if rating not in ("1", "2", "3", "4", "5"):
+            errors.append("Valitse arvosana väliltä 1–5.")
+
+        if not errors:
+            reviews.add_review(movie_id, session["user_id"], int(rating), content)
+            return redirect(url_for("show_movie", movie_id=movie_id))
+
+        for error in errors:
+            flash(f"VIRHE: {error}")
+
+    movie_reviews = reviews.get_reviews(movie_id)
+    average_rating = None
+    if movie_reviews:
+        average_rating = sum(review["rating"] for review in movie_reviews) / len(movie_reviews)
+
+    has_review = any(review["user_id"] == session.get("user_id") for review in movie_reviews)
+    return render_template(
+        "show_movie.html", movie=movie, reviews=movie_reviews,
+        average_rating=average_rating, has_review=has_review, filled=filled
+    )
 
 
 @app.route("/user/<int(max=999999999):user_id>")
