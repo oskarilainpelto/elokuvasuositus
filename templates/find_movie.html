@@ -11,16 +11,21 @@
     <label for="query">Hakusana:</label><br />
     <input type="text" name="query" id="query" value="{{ query }}" />
   </p>
+  {% with empty_classification_label="Kaikki" %}
+  {% include "movie_classifications.html" %}
+  {% endwith %}
   <input type="submit" value="Hae" />
 </form>
 
-{% if query %}
+{% if searching %}
 <h3>Hakutulokset</h3>
 <ul>
   {% for movie in results %}
   <li>
     <a href="/movie/{{ movie.id }}">{{ movie.title }}</a>
     ({{ movie.release_year }}), {{ movie.director }}
+    {% if movie.genre %}<br />Genre: {{ movie.genre }}{% endif %}
+    {% if movie.age_limit %}<br />Ikäraja: {{ movie.age_limit }}{% endif %}
   </li>
   {% else %}
   <li>Ei hakutuloksia.</li>

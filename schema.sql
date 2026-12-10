@@ -9,6 +9,8 @@ CREATE TABLE movies (
     title TEXT NOT NULL,
     release_year INTEGER NOT NULL CHECK (release_year BETWEEN 1 AND 9999),
     director TEXT NOT NULL,
+    genre TEXT CHECK (genre IN ('toiminta', 'komedia', 'draama', 'kauhu', 'dokumentti', 'jännitys')),
+    age_limit TEXT CHECK (age_limit IN ('S', '7', '12', '16', '18')),
     description TEXT NOT NULL,
     user_id INTEGER NOT NULL REFERENCES users
 );

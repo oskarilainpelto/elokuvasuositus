@@ -7,6 +7,12 @@
 
 <p><strong>Julkaisuvuosi:</strong> {{ movie.release_year }}</p>
 <p><strong>Ohjaaja:</strong> {{ movie.director }}</p>
+{% if movie.genre %}
+<p><strong>Genre:</strong> {{ movie.genre }}</p>
+{% endif %}
+{% if movie.age_limit %}
+<p><strong>Ikäraja:</strong> {{ movie.age_limit }}</p>
+{% endif %}
 <p><strong>Lisääjä:</strong> <a href="{{ url_for('show_user', user_id=movie.user_id) }}">{{ movie.username }}</a></p>
 
 <h3>Kuvaus</h3>

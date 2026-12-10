@@ -25,7 +25,7 @@ def get_movies_by_user(user_id):
 def get_movie(movie_id):
     sql = """
         SELECT movies.id, movies.title, movies.release_year, movies.director,
-               movies.description, movies.user_id, users.username
+               movies.genre, movies.age_limit, movies.description, movies.user_id, users.username
         FROM movies
         JOIN users ON movies.user_id = users.id
         WHERE movies.id = ?
@@ -34,22 +34,22 @@ def get_movie(movie_id):
     return result[0] if result else None
 
 
-def add_movie(title, release_year, director, description, user_id):
+def add_movie(title, release_year, director, genre, age_limit, description, user_id):
     sql = """
-        INSERT INTO movies (title, release_year, director, description, user_id)
-        VALUES (?, ?, ?, ?, ?)
+        INSERT INTO movies (title, release_year, director, genre, age_limit, description, user_id)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
     """
-    db.execute(sql, [title, release_year, director, description, user_id])
+    db.execute(sql, [title, release_year, director, genre, age_limit, description, user_id])
     return db.last_insert_id()
 
 
-def update_movie(movie_id, title, release_year, director, description):
+def update_movie(movie_id, title, release_year, director, genre, age_limit, description):
     sql = """
         UPDATE movies
-        SET title = ?, release_year = ?, director = ?, description = ?
+        SET title = ?, release_year = ?, director = ?, genre = ?, age_limit = ?, description = ?
         WHERE id = ?
     """
-    db.execute(sql, [title, release_year, director, description, movie_id])
+    db.execute(sql, [title, release_year, director, genre, age_limit, description, movie_id])
 
 
 def remove_movie(movie_id):
@@ -57,12 +57,14 @@ def remove_movie(movie_id):
     db.execute(sql, [movie_id])
 
 
-def find_movies(query):
+def find_movies(query, genre="", age_limit=""):
     sql = """
-        SELECT id, title, release_year, director
+        SELECT id, title, release_year, director, genre, age_limit
         FROM movies
-        WHERE title LIKE ? OR director LIKE ? OR description LIKE ?
+        WHERE (title LIKE :query OR director LIKE :query OR description LIKE :query)
+          AND (:genre = '' OR genre = :genre)
+          AND (:age_limit = '' OR age_limit = :age_limit)
         ORDER BY id DESC
     """
     like = "%" + query + "%"
-    return db.query(sql, [like, like, like])
+    return db.query(sql, {"query": like, "genre": genre, "age_limit": age_limit})

@@ -13,6 +13,9 @@ import users
 app = Flask(__name__)
 app.secret_key = config.secret_key
 
+GENRES = ("toiminta", "komedia", "draama", "kauhu", "dokumentti", "jännitys")
+AGE_LIMITS = ("S", "7", "12", "16", "18")
+
 
 def require_login():
     if "user_id" not in session:
@@ -27,7 +30,7 @@ def check_csrf():
 
 
 def validate_movie(form):
-    fields = ("title", "release_year", "director", "description")
+    fields = ("title", "release_year", "director", "genre", "age_limit", "description")
     filled = {field: form.get(field, "") for field in fields}
     movie_data = {field: value.strip() for field, value in filled.items()}
     errors = []
@@ -49,6 +52,16 @@ def validate_movie(form):
         errors.append("Anna elokuvan ohjaaja.")
     elif len(movie_data["director"]) > 100:
         errors.append("Ohjaajan nimi saa olla enintään 100 merkkiä.")
+
+    genre = filled["genre"] or None
+    if genre and genre not in GENRES:
+        errors.append("Valitse elokuvan genre luettelosta.")
+    movie_data["genre"] = genre
+
+    age_limit = filled["age_limit"] or None
+    if age_limit and age_limit not in AGE_LIMITS:
+        errors.append("Valitse elokuvan ikäraja luettelosta.")
+    movie_data["age_limit"] = age_limit
 
     if not movie_data["description"]:
         errors.append("Anna elokuvan kuvaus.")
@@ -117,17 +130,19 @@ def show_user(user_id):
 @app.route("/find_movie")
 def find_movie():
     query = request.args.get("query", "").strip()
-    if query:
-        results = movies.find_movies(query)
-    else:
-        results = []
-    return render_template("find_movie.html", query=query, results=results)
+    filled = {field: request.args.get(field, "") for field in ("genre", "age_limit")}
+    searching = bool(query or filled["genre"] or filled["age_limit"])
+    results = movies.find_movies(query, **filled) if searching else []
+    return render_template(
+        "find_movie.html", query=query, filled=filled, searching=searching,
+        results=results, genres=GENRES, age_limits=AGE_LIMITS
+    )
 
 
 @app.route("/new_movie")
 def new_movie():
     require_login()
-    return render_template("new_movie.html", filled={})
+    return render_template("new_movie.html", filled={}, genres=GENRES, age_limits=AGE_LIMITS)
 
 
 @app.route("/create_movie", methods=["POST"])
@@ -139,7 +154,7 @@ def create_movie():
     if errors:
         for error in errors:
             flash(f"VIRHE: {error}")
-        return render_template("new_movie.html", filled=filled)
+        return render_template("new_movie.html", filled=filled, genres=GENRES, age_limits=AGE_LIMITS)
 
     movie_id = movies.add_movie(user_id=session["user_id"], **movie_data)
     return redirect("/movie/" + str(movie_id))
@@ -153,7 +168,9 @@ def edit_movie(movie_id):
         abort(404)
     if movie["user_id"] != session["user_id"]:
         abort(403)
-    return render_template("edit_movie.html", movie=movie, filled=movie)
+    return render_template(
+        "edit_movie.html", movie=movie, filled=movie, genres=GENRES, age_limits=AGE_LIMITS
+    )
 
 
 @app.route("/update_movie", methods=["POST"])
@@ -172,7 +189,9 @@ def update_movie():
     if errors:
         for error in errors:
             flash(f"VIRHE: {error}")
-        return render_template("edit_movie.html", movie=movie, filled=filled)
+        return render_template(
+            "edit_movie.html", movie=movie, filled=filled, genres=GENRES, age_limits=AGE_LIMITS
+        )
 
     movies.update_movie(movie_id, **movie_data)
     return redirect("/movie/" + str(movie_id))

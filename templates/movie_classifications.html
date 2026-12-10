@@ -1,0 +1,18 @@
+<p>
+  <label for="genre">Genre:</label><br />
+  <select name="genre" id="genre">
+    <option value="">{{ empty_classification_label | default("Ei määritetty") }}</option>
+    {% for genre in genres %}
+    <option value="{{ genre }}"{% if filled.genre == genre %} selected{% endif %}>{{ genre }}</option>
+    {% endfor %}
+  </select>
+</p>
+<p>
+  <label for="age_limit">Ikäraja:</label><br />
+  <select name="age_limit" id="age_limit">
+    <option value="">{{ empty_classification_label | default("Ei määritetty") }}</option>
+    {% for age_limit in age_limits %}
+    <option value="{{ age_limit }}"{% if filled.age_limit == age_limit %} selected{% endif %}>{{ age_limit }}</option>
+    {% endfor %}
+  </select>
+</p>
