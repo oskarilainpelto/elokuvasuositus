@@ -15,6 +15,7 @@ app.secret_key = config.secret_key
 
 GENRES = ("toiminta", "komedia", "draama", "kauhu", "dokumentti", "jännitys")
 AGE_LIMITS = ("S", "7", "12", "16", "18")
+MAX_REVIEW_LENGTH = 2000
 
 
 def require_login():
@@ -90,12 +91,14 @@ def show_movie(movie_id):
     filled = {}
     if request.method == "POST":
         filled = {field: request.form.get(field, "") for field in ("content", "rating")}
-        content = filled["content"].strip()
+        content = filled["content"].replace("\r\n", "\n").strip()
         rating = filled["rating"]
         errors = []
 
         if not content:
             errors.append("Kirjoita arvostelu.")
+        elif len(content) > MAX_REVIEW_LENGTH:
+            errors.append(f"Arvostelu saa olla enintään {MAX_REVIEW_LENGTH} merkkiä.")
         if rating not in ("1", "2", "3", "4", "5"):
             errors.append("Valitse arvosana väliltä 1–5.")
 
@@ -114,7 +117,8 @@ def show_movie(movie_id):
     has_review = any(review["user_id"] == session.get("user_id") for review in movie_reviews)
     return render_template(
         "show_movie.html", movie=movie, reviews=movie_reviews,
-        average_rating=average_rating, has_review=has_review, filled=filled
+        average_rating=average_rating, has_review=has_review, filled=filled,
+        max_review_length=MAX_REVIEW_LENGTH
     )
 
 

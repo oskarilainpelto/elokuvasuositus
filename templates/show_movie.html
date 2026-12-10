@@ -58,8 +58,8 @@
     </select>
   </p>
   <p>
-    <label for="content">Kirjallinen arvostelu:</label><br />
-    <textarea name="content" id="content" rows="6" cols="50" required>{{ filled.content }}</textarea>
+    <label for="content">Kirjallinen arvostelu (enintään {{ max_review_length }} merkkiä):</label><br />
+    <textarea name="content" id="content" rows="6" cols="50" maxlength="{{ max_review_length }}" required>{{ filled.content }}</textarea>
   </p>
   <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
   <input type="submit" value="Lisää arvostelu" />
