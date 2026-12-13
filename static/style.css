@@ -1,0 +1,33 @@
+body {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1rem;
+  background: #10233f;
+  color: #f0f5ff;
+  font: 1rem/1.5 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+nav {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #456080;
+}
+
+a {
+  color: #9ed5ff;
+}
+
+input, select, textarea {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 0.4rem;
+  border: 1px solid #7894b5;
+  border-radius: 4px;
+  font: inherit;
+}
+
+input[type="submit"] {
+  background: #9ed5ff;
+  color: #10233f;
+  cursor: pointer;
+}
